@@ -68,9 +68,10 @@ file-specific notices.
    build inputs.
 3. Obtain licensing files from the package itself or its exact recorded upstream
    revision. Preserve the bytes, notices and any unresolved upstream qualifications.
-4. Record file and archive hashes and primary URLs in `overrides.json`, update the
-   corresponding exact lookup entry, and run the digest and identity-boundary
-   tests.
+4. Record file and archive hashes and primary URLs in `overrides.json` (the CLI's
+   lookup table is generated from it by `build.rs`), update the pinned table digest
+   in `src/license_overrides.rs` after review, and run the digest and
+   identity-boundary tests.
 5. Inspect generated archives and their unresolved review fields. Source
    availability, actual linked/system components, assets, license choices and
    release approval still need review for the particular distribution.
