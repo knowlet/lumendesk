@@ -3,10 +3,15 @@
 
 use std::{env, fmt::Write as _, fs, path::Path};
 
+#[path = "build_support/reviewed_file.rs"]
+mod reviewed_file;
+use reviewed_file::reviewed_file;
+
 fn main() {
     let manifest_dir = env::var("CARGO_MANIFEST_DIR").unwrap();
-    let third_party = Path::new(&manifest_dir).join("third-party");
-    let manifest_path = third_party.join("overrides.json");
+    let root = Path::new(&manifest_dir);
+    let manifest_path = reviewed_file(root, Path::new("third-party/overrides.json"))
+        .expect("invalid reviewed overrides.json path");
     println!("cargo:rerun-if-changed={}", manifest_path.display());
 
     let manifest: serde_json::Value =
@@ -41,14 +46,8 @@ fn main() {
                 relative.starts_with("notices/") && !relative.contains(".."),
                 "overrides.json: notice file {relative} must stay under third-party/notices"
             );
-            let file = third_party.join(relative);
-            let meta = std::fs::symlink_metadata(&file)
-                .unwrap_or_else(|_| panic!("missing notice file {}", file.display()));
-            assert!(
-                meta.file_type().is_file(),
-                "notice file {} must be a regular file, not a symlink",
-                file.display()
-            );
+            let file = reviewed_file(root, &Path::new("third-party").join(relative))
+                .unwrap_or_else(|error| panic!("invalid notice file {relative}: {error}"));
             println!("cargo:rerun-if-changed={}", file.display());
             write!(
                 out,
